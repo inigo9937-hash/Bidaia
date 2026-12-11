@@ -1,0 +1,33 @@
+<resources>
+    <string name="app_name">Matematikak</string>
+    <string name="base_url">https://matematikak.onrender.com/</string>
+    <string name="action_refresh">Actualizar</string>
+    <string name="action_home">Inicio</string>
+    <string name="action_back">Atrás</string>
+    <string name="action_forward">Adelante</string>
+    <string name="action_sync_info">Estado</string>
+    <string name="action_open_browser">Abrir en navegador</string>
+    <string name="action_retry">Reintentar</string>
+    <string name="status_synced">Actualizado %1$s</string>
+    <string name="status_never_synced">Sin sincronizar</string>
+    <string name="status_syncing">Actualizando desde el servidor…</string>
+    <string name="status_waking_server">Despertando servidor en Render…</string>
+    <string name="status_offline">Sin conexión a internet</string>
+    <string name="loading_title">Cargando Matematikak…</string>
+    <string name="loading_subtitle">Obteniendo la última versión directamente del servidor.</string>
+    <string name="loading_waking_subtitle">El servidor en Render se está iniciando. Esto puede tardar unos segundos…</string>
+    <string name="error_offline_title">No hay conexión a internet</string>
+    <string name="error_offline_body">Comprueba tu Wi-Fi o datos móviles y pulsa Actualizar para cargar los últimos contenidos de Matematikak.</string>
+    <string name="error_server_title">No se pudo cargar la página</string>
+    <string name="error_server_body">El servidor puede estar iniciándose o temporalmente ocupado. Pulsa Actualizar para forzar una recarga limpia.</string>
+    <string name="sync_sheet_title">Garantía de actualización</string>
+    <string name="sync_sheet_subtitle">Cada pulsación en Actualizar evita la caché local y solicita la última versión directa desde el servidor.</string>
+    <string name="sync_auto_refresh_title">Actualizar al abrir la app</string>
+    <string name="sync_auto_refresh_desc">Fuerza una recarga sin caché cada vez que inicias Matematikak.</string>
+    <string name="sync_clear_cache_button">Limpiar caché y recargar ahora</string>
+    <string name="sync_last_check_label">Última comprobación en vivo</string>
+    <string name="sync_server_status_label">Respuesta del servidor</string>
+    <string name="sync_current_url_label">Dirección activa</string>
+    <string name="sync_illustration_desc">Ilustración de sincronización matemática</string>
+    <string name="close_sheet">Cerrar</string>
+</resources>

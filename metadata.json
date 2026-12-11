@@ -1,0 +1,6 @@
+{
+  "name": "Matematikak",
+  "description": "Aplicación Android para Matematikak con actualización garantizada bajo demanda y control de caché.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
