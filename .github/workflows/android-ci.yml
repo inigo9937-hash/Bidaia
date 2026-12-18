@@ -8,7 +8,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: android-ci-${{ github.ref }}
@@ -71,6 +71,22 @@ jobs:
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: warn
           retention-days: 14
+
+      # Public, login-free download of the debug APK: makes it installable straight from a phone.
+      - name: Publish APK to the rolling debug release
+        if: github.event_name == 'push'
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: |
+          set -euo pipefail
+          notes="APK de depuración generado por GitHub Actions desde la rama \`${GITHUB_REF_NAME}\` (commit ${GITHUB_SHA:0:7})."
+          if gh release view debug-latest > /dev/null 2>&1; then
+            gh release upload debug-latest app/build/outputs/apk/debug/app-debug.apk --clobber
+            gh release edit debug-latest --notes "$notes"
+          else
+            gh release create debug-latest app/build/outputs/apk/debug/app-debug.apk \
+              --title "Matematikak · APK de depuración" --prerelease --notes "$notes"
+          fi
 
       - name: Unit tests
         run: |
