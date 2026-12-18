@@ -163,8 +163,16 @@ Para firmar *release* localmente, define `KEYSTORE_PATH`, `STORE_PASSWORD` y
 ## Integración continua
 
 `.github/workflows/android-ci.yml` compila el APK de depuración, ejecuta los tests
-unitarios y pasa Android Lint en cada *push* y *pull request* contra `main`, y publica
-los informes como artefactos.
+unitarios y pasa Android Lint en cada *push* y *pull request*, y publica los informes
+como artefactos.
+
+El APK de depuración queda adjunto como artefacto `matematikak-debug-apk` (14 días), así
+que se puede instalar en un móvil sin montar el toolchain en local:
+
+```bash
+gh run download --repo inigo9937-hash/Bidaia --name matematikak-debug-apk
+adb install -r app-debug.apk
+```
 
 ---
 

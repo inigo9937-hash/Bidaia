@@ -63,6 +63,15 @@ jobs:
           set -o pipefail
           ./gradlew :app:assembleDebug --stacktrace 2>&1 | tee assemble.log
 
+      # Installable APK so the app can be tried on a real phone without a local toolchain.
+      - name: Upload debug APK
+        uses: actions/upload-artifact@v7
+        with:
+          name: matematikak-debug-apk
+          path: app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: warn
+          retention-days: 14
+
       - name: Unit tests
         run: |
           set -o pipefail
