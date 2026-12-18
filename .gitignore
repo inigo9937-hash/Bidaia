@@ -1,18 +1,29 @@
-*.iml
+# Gradle / build output
 .gradle
 .kotlin
-/local.properties
-/.idea/caches
-/.idea/libraries
-/.idea/modules.xml
-/.idea/workspace.xml
-/.idea/navEditor.xml
-/.idea/assetWizardSettings.xml
-.DS_Store
-/build
+build/
 /captures
-.externalNativeBuild
+app/build/
 .cxx
+.externalNativeBuild
+
+# Local configuration
 local.properties
 .env
+*.iml
+.idea/caches
+.idea/libraries
+.idea/modules.xml
+.idea/workspace.xml
+.idea/navEditor.xml
+.idea/assetWizardSettings.xml
+
+# Signing material must never be committed
 debug.keystore
+*.jks
+*.keystore
+my-upload-key.jks
+
+# Tooling / OS noise
+.DS_Store
+*.hprof
