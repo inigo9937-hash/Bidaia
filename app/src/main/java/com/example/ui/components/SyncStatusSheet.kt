@@ -1,6 +1,7 @@
 package com.example.ui.components
 
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -10,18 +11,23 @@ import androidx.compose.foundation.layout.navigationBarsPadding
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.OpenInNew
 import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.CloudDone
 import androidx.compose.material.icons.filled.CloudOff
 import androidx.compose.material.icons.filled.Refresh
+import androidx.compose.material.icons.filled.Share
 import androidx.compose.material.icons.filled.Sync
 import androidx.compose.material3.Button
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.ModalBottomSheet
 import androidx.compose.material3.OutlinedButton
@@ -49,6 +55,7 @@ fun SyncStatusSheet(
   onForceRefresh: () -> Unit,
   onToggleAutoRefresh: (Boolean) -> Unit,
   onOpenExternalBrowser: () -> Unit,
+  onShareLink: () -> Unit,
 ) {
   val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
 
@@ -60,6 +67,7 @@ fun SyncStatusSheet(
     Column(
       modifier =
         Modifier.fillMaxWidth()
+          .verticalScroll(rememberScrollState())
           .padding(horizontal = 24.dp)
           .navigationBarsPadding()
           .padding(bottom = 24.dp),
@@ -74,12 +82,14 @@ fun SyncStatusSheet(
           color = MaterialTheme.colorScheme.primaryContainer,
           modifier = Modifier.size(44.dp),
         ) {
-          Icon(
-            imageVector = Icons.Default.Sync,
-            contentDescription = null,
-            tint = MaterialTheme.colorScheme.onPrimaryContainer,
-            modifier = Modifier.padding(10.dp),
-          )
+          Box(contentAlignment = Alignment.Center) {
+            Icon(
+              imageVector = Icons.Default.Sync,
+              contentDescription = null,
+              tint = MaterialTheme.colorScheme.onPrimaryContainer,
+              modifier = Modifier.size(22.dp),
+            )
+          }
         }
         Column(modifier = Modifier.weight(1f)) {
           Text(
@@ -91,6 +101,13 @@ fun SyncStatusSheet(
             text = stringResource(R.string.sync_sheet_subtitle),
             style = MaterialTheme.typography.bodyMedium,
             color = MaterialTheme.colorScheme.onSurfaceVariant,
+          )
+        }
+        IconButton(onClick = onDismiss, modifier = Modifier.testTag("close_sync_sheet_button")) {
+          Icon(
+            imageVector = Icons.Default.Close,
+            contentDescription = stringResource(R.string.close_sheet),
+            tint = MaterialTheme.colorScheme.onSurfaceVariant,
           )
         }
       }
@@ -126,14 +143,30 @@ fun SyncStatusSheet(
             value =
               when {
                 !uiState.isOnline -> stringResource(R.string.status_offline)
-                uiState.lastHttpStatus != null -> "HTTP ${uiState.lastHttpStatus} · Sin caché"
-                else -> "Conectado"
+                uiState.lastHttpStatus != null ->
+                  stringResource(R.string.sync_server_status_http, uiState.lastHttpStatus ?: 0)
+                else -> stringResource(R.string.sync_server_status_connected)
               },
             leadingIcon = {
               Icon(
                 imageVector = Icons.Default.CheckCircle,
                 contentDescription = null,
                 tint = if (uiState.isOnline) SyncEmerald else SyncOfflineRed,
+                modifier = Modifier.size(18.dp),
+              )
+            },
+          )
+
+          HorizontalDivider(color = MaterialTheme.colorScheme.outline.copy(alpha = 0.4f))
+
+          DiagnosticRow(
+            label = stringResource(R.string.sync_refresh_count_label),
+            value = uiState.syncCount.toString(),
+            leadingIcon = {
+              Icon(
+                imageVector = Icons.Default.Refresh,
+                contentDescription = null,
+                tint = MaterialTheme.colorScheme.onSurfaceVariant,
                 modifier = Modifier.size(18.dp),
               )
             },
@@ -224,6 +257,26 @@ fun SyncStatusSheet(
         Spacer(modifier = Modifier.width(8.dp))
         Text(
           text = stringResource(R.string.action_open_browser),
+          style = MaterialTheme.typography.labelLarge,
+        )
+      }
+
+      OutlinedButton(
+        onClick = {
+          onShareLink()
+          onDismiss()
+        },
+        modifier = Modifier.fillMaxWidth().height(48.dp).testTag("share_link_button"),
+        shape = RoundedCornerShape(14.dp),
+      ) {
+        Icon(
+          imageVector = Icons.Default.Share,
+          contentDescription = null,
+          modifier = Modifier.size(18.dp),
+        )
+        Spacer(modifier = Modifier.width(8.dp))
+        Text(
+          text = stringResource(R.string.sync_share_button),
           style = MaterialTheme.typography.labelLarge,
         )
       }

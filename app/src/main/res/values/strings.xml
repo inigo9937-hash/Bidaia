@@ -1,12 +1,14 @@
 <resources>
     <string name="app_name">Matematikak</string>
-    <string name="base_url">https://matematikak.onrender.com/</string>
+    <!-- Keep in sync with SyncPreferencesRepository.BASE_MATEMATIKAK_URL (see BaseUrlContractTest). -->
+    <string name="base_url" translatable="false">https://matematikak.onrender.com/</string>
     <string name="action_refresh">Actualizar</string>
     <string name="action_home">Inicio</string>
     <string name="action_back">Atrás</string>
     <string name="action_forward">Adelante</string>
     <string name="action_sync_info">Estado</string>
     <string name="action_open_browser">Abrir en navegador</string>
+    <string name="action_share">Compartir</string>
     <string name="action_retry">Reintentar</string>
     <string name="status_synced">Actualizado %1$s</string>
     <string name="status_never_synced">Sin sincronizar</string>
@@ -25,8 +27,13 @@
     <string name="sync_auto_refresh_title">Actualizar al abrir la app</string>
     <string name="sync_auto_refresh_desc">Fuerza una recarga sin caché cada vez que inicias Matematikak.</string>
     <string name="sync_clear_cache_button">Limpiar caché y recargar ahora</string>
+    <string name="sync_share_button">Compartir enlace</string>
+    <string name="share_chooser_title">Compartir Matematikak</string>
     <string name="sync_last_check_label">Última comprobación en vivo</string>
     <string name="sync_server_status_label">Respuesta del servidor</string>
+    <string name="sync_server_status_http">HTTP %1$d · Sin caché</string>
+    <string name="sync_server_status_connected">Conectado</string>
+    <string name="sync_refresh_count_label">Recargas sin caché</string>
     <string name="sync_current_url_label">Dirección activa</string>
     <string name="sync_illustration_desc">Ilustración de sincronización matemática</string>
     <string name="close_sheet">Cerrar</string>

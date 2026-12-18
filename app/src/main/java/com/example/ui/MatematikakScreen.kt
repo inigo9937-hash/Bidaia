@@ -105,6 +105,22 @@ fun MatematikakScreen(viewModel: MatematikakViewModel = viewModel()) {
     }
   }
 
+  val shareCurrentLink = {
+    val sendIntent =
+      Intent(Intent.ACTION_SEND).apply {
+        type = "text/plain"
+        putExtra(Intent.EXTRA_SUBJECT, uiState.pageTitle)
+        putExtra(Intent.EXTRA_TEXT, uiState.currentUrl)
+      }
+    try {
+      context.startActivity(
+        Intent.createChooser(sendIntent, context.getString(R.string.share_chooser_title))
+      )
+    } catch (_: ActivityNotFoundException) {
+      // No app can handle the share intent
+    }
+  }
+
   val infiniteTransition = rememberInfiniteTransition(label = "refresh_spin")
   val spinAngle by
     infiniteTransition.animateFloat(
@@ -314,6 +330,7 @@ fun MatematikakScreen(viewModel: MatematikakViewModel = viewModel()) {
       onForceRefresh = { viewModel.forceRefresh() },
       onToggleAutoRefresh = { viewModel.setAutoRefreshOnLaunch(it) },
       onOpenExternalBrowser = openExternalBrowser,
+      onShareLink = shareCurrentLink,
     )
   }
 }
