@@ -1,0 +1,802 @@
+<!doctype html>
+<html lang="es" data-theme="light">
+<head>
+<meta charset="utf-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+<title>Bidaia · Matematikak — vista previa de la UI</title>
+<style>
+@font-face { font-family: 'Plus Jakarta Sans'; src: url('assets/fonts/plus_jakarta_sans.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+@font-face { font-family: 'JetBrains Mono'; src: url('assets/fonts/jetbrains_mono.ttf') format('truetype'); font-weight: 100 900; font-display: swap; }
+
+:root {
+  --sans: 'Plus Jakarta Sans', system-ui, -apple-system, 'Segoe UI', sans-serif;
+  --mono: 'JetBrains Mono', ui-monospace, monospace;
+  --shadow-1: 0 1px 2px rgba(15, 23, 42, .10), 0 1px 3px rgba(15, 23, 42, .06);
+  --shadow-2: 0 4px 12px rgba(15, 23, 42, .10), 0 1px 3px rgba(15, 23, 42, .08);
+  --shadow-3: 0 12px 32px rgba(15, 23, 42, .16);
+}
+[data-theme="light"] {
+  --primary: #1E40AF; --onPrimary: #FFFFFF; --primaryContainer: #DBEAFE; --onPrimaryContainer: #1E3A8A;
+  --secondary: #0284C7; --onSecondary: #FFFFFF; --secondaryContainer: #E0F2FE; --onSecondaryContainer: #0C4A6E;
+  --tertiary: #D97706; --onTertiary: #FFFFFF; --tertiaryContainer: #FEF3C7; --onTertiaryContainer: #78350F;
+  --background: #F8FAFC; --surface: #FFFFFF; --surfaceVariant: #F1F5F9;
+  --onSurface: #0F172A; --onSurfaceVariant: #475569; --outline: #CBD5E1;
+  --emerald: #059669; --emeraldContainer: #D1FAE5; --offline: #DC2626; --offlineContainer: #FEE2E2;
+  --scrim: rgba(15, 23, 42, .38); --skeleton: #E2E8F0;
+}
+[data-theme="dark"] {
+  --primary: #93C5FD; --onPrimary: #1E3A8A; --primaryContainer: #1E3A8A; --onPrimaryContainer: #DBEAFE;
+  --secondary: #38BDF8; --onSecondary: #082F49; --secondaryContainer: #075985; --onSecondaryContainer: #E0F2FE;
+  --tertiary: #FBBF24; --onTertiary: #451A03; --tertiaryContainer: #78350F; --onTertiaryContainer: #FEF3C7;
+  --background: #0B1120; --surface: #0F172A; --surfaceVariant: #1E293B;
+  --onSurface: #F8FAFC; --onSurfaceVariant: #94A3B8; --outline: #334155;
+  --emerald: #34D399; --emeraldContainer: #064E3B; --offline: #FCA5A5; --offlineContainer: #451A1A;
+  --scrim: rgba(2, 6, 23, .62); --skeleton: #1E293B;
+}
+
+* { box-sizing: border-box; }
+html, body { height: 100%; }
+body {
+  margin: 0; font-family: var(--sans); background: #0F172A;
+  background-image: radial-gradient(1200px 600px at 15% -10%, #1E3A8A55, transparent 60%),
+                    radial-gradient(900px 500px at 95% 110%, #0E749033, transparent 60%);
+  color: #E2E8F0; display: flex; align-items: stretch; justify-content: center; gap: 28px;
+  padding: 22px 24px; overflow: hidden;
+}
+
+/* ---------- panel de control ---------- */
+.controls {
+  width: 300px; flex: 0 0 300px; display: flex; flex-direction: column; gap: 16px;
+  padding: 20px; border-radius: 22px; background: rgba(15, 23, 42, .72);
+  border: 1px solid #ffffff18; backdrop-filter: blur(12px); overflow-y: auto;
+}
+.controls h1 { font-size: 19px; margin: 0; letter-spacing: -.2px; }
+.controls .sub { margin: 0; font-size: 12.5px; line-height: 1.5; color: #94A3B8; }
+.controls .brand { display: flex; align-items: center; gap: 10px; }
+.controls .logo { width: 38px; height: 38px; border-radius: 12px; background: #DBEAFE; color: #1E3A8A;
+  display: grid; place-items: center; font-weight: 800; font-size: 20px; }
+.group { display: flex; flex-direction: column; gap: 7px; }
+.group > label { font-size: 11px; text-transform: uppercase; letter-spacing: .09em; color: #94A3B8; font-weight: 700; }
+.seg { display: flex; gap: 4px; padding: 4px; border-radius: 12px; background: #0B112099; border: 1px solid #ffffff14; }
+.seg button {
+  flex: 1; border: 0; background: transparent; color: #CBD5E1; font: 600 12.5px var(--sans);
+  padding: 8px 6px; border-radius: 9px; cursor: pointer; transition: background .15s, color .15s;
+}
+.seg button:hover { background: #ffffff10; }
+.seg button[aria-pressed="true"] { background: #93C5FD; color: #0B1120; }
+.ghost {
+  border: 1px solid #ffffff1f; background: #ffffff0d; color: #E2E8F0; font: 600 13px var(--sans);
+  padding: 11px 14px; border-radius: 12px; cursor: pointer; text-align: center;
+}
+.ghost:hover { background: #ffffff1a; }
+.note { font-size: 11.5px; line-height: 1.55; color: #7C8AA5; border-top: 1px solid #ffffff14; padding-top: 12px; }
+.note b { color: #A9B6CC; font-weight: 600; }
+.check { display: flex; gap: 8px; align-items: center; font-size: 12px; color: #CBD5E1; }
+.controls a { color: #93C5FD; text-decoration: none; }
+.controls a:hover { text-decoration: underline; }
+.qr-card { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; padding: 12px; border-radius: 14px;
+  background: #ffffff0a; border: 1px solid #ffffff14; }
+.qr-card figure { margin: 0; display: flex; flex-direction: column; align-items: center; gap: 6px; text-align: center; }
+.qr-card img { width: 100%; max-width: 112px; border-radius: 8px; background: #fff; padding: 5px; }
+.qr-card figcaption { font-size: 10.5px; line-height: 1.4; color: #A9B6CC; }
+.qr-card figcaption a { font-weight: 700; }
+.phone-hint { display: none; }
+@media (max-width: 780px) { .phone-hint { display: block; } }
+.check input { accent-color: #93C5FD; }
+
+/* ---------- dispositivo ---------- */
+.stage { flex: 0 0 auto; display: grid; place-items: center; }
+.device {
+  width: 404px; height: min(832px, calc(100vh - 44px));
+  background: #0B1120; border: 1px solid #ffffff1a; border-radius: 46px; padding: 11px;
+  box-shadow: 0 30px 80px rgba(2, 6, 23, .7), inset 0 0 0 1px #ffffff0f;
+  transition: width .25s ease;
+}
+body.layout-tablet .device { width: min(860px, calc(100vw - 380px)); }
+.screen {
+  position: relative; height: 100%; border-radius: 36px; overflow: hidden;
+  background: var(--background); color: var(--onSurface);
+  display: flex; flex-direction: column; transition: background .2s;
+}
+.statusbar {
+  height: 30px; display: flex; align-items: center; justify-content: space-between;
+  padding: 0 22px; font: 600 11.5px var(--sans); color: var(--onSurface); opacity: .8; flex: 0 0 auto;
+}
+.statusbar .icons { display: flex; gap: 5px; align-items: center; }
+.statusbar svg { width: 13px; height: 13px; fill: currentColor; }
+.app { flex: 1; display: flex; min-height: 0; }
+
+/* rail (tablet) */
+.rail { display: none; flex-direction: column; align-items: center; gap: 6px; width: 84px;
+  padding: 12px 0; background: var(--surface); border-right: 1px solid var(--outline); flex: 0 0 auto; }
+body.layout-tablet .rail { display: flex; }
+.rail .fab { width: 54px; height: 54px; border-radius: 17px; background: var(--primary); color: var(--onPrimary);
+  display: grid; place-items: center; margin-bottom: 14px; box-shadow: var(--shadow-2); }
+.rail .item { display: flex; flex-direction: column; align-items: center; gap: 3px; padding: 8px 0 10px; width: 100%;
+  color: var(--onSurfaceVariant); font: 600 10.5px var(--sans); cursor: pointer; background: none; border: 0; }
+.rail .item .pill { display: grid; place-items: center; width: 48px; height: 30px; border-radius: 15px; }
+.rail .item[aria-pressed="true"] { color: var(--onSurface); }
+.rail .item[aria-pressed="true"] .pill { background: var(--secondaryContainer); color: var(--onSecondaryContainer); }
+.rail .item[disabled] { opacity: .38; cursor: default; }
+
+.main { flex: 1; display: flex; flex-direction: column; min-width: 0; min-height: 0; }
+
+/* cabecera */
+.topbar { background: var(--surface); box-shadow: var(--shadow-1); flex: 0 0 auto; }
+.topbar .row { display: flex; align-items: center; gap: 10px; padding: 10px 14px; }
+.logo-sq { width: 40px; height: 40px; border-radius: 12px; background: var(--primaryContainer);
+  color: var(--onPrimaryContainer); display: grid; place-items: center; font: 800 19px var(--sans); flex: 0 0 auto; }
+.titles { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 3px; }
+.page-title { font: 600 16px/22px var(--sans); white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.badge { display: inline-flex; align-items: center; gap: 5px; border: 0; cursor: pointer;
+  padding: 3px 8px; border-radius: 8px; font: 400 11px/16px var(--mono); align-self: flex-start; max-width: 100%; }
+.badge .dot { width: 6px; height: 6px; border-radius: 50%; background: currentColor; flex: 0 0 auto; }
+.badge span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.badge svg { width: 12px; height: 12px; fill: currentColor; }
+.badge.emerald { background: var(--emeraldContainer); color: var(--emerald); }
+.badge.red { background: var(--offlineContainer); color: var(--offline); }
+.badge.amber { background: var(--tertiaryContainer); color: var(--onTertiaryContainer); }
+.badge.blue { background: var(--secondaryContainer); color: var(--onSecondaryContainer); }
+.btn-refresh { display: inline-flex; align-items: center; gap: 6px; border: 0; cursor: pointer;
+  background: var(--primary); color: var(--onPrimary); font: 600 14px var(--sans);
+  padding: 9px 14px; border-radius: 24px; min-height: 40px; }
+.btn-refresh svg, .iconbtn svg, .rail svg, .navitem svg, .sheet svg { width: 18px; height: 18px; fill: currentColor; }
+.iconbtn { border: 0; background: transparent; color: var(--onSurfaceVariant); cursor: pointer;
+  width: 40px; height: 40px; border-radius: 20px; display: grid; place-items: center; }
+.iconbtn:hover, .btn-refresh:hover { filter: brightness(1.06); }
+.progress { height: 3px; background: var(--surfaceVariant); overflow: hidden; display: none; }
+body[data-state="loading"] .progress, body[data-state="waking"] .progress { display: block; }
+.progress .bar { height: 100%; width: 33%; background: var(--primary); animation: slide 1.15s ease-in-out infinite; }
+@keyframes slide { 0% { transform: translateX(-100%); } 100% { transform: translateX(330%); } }
+.spin { animation: spin .9s linear infinite; }
+@keyframes spin { to { transform: rotate(360deg); } }
+
+/* contenido */
+.content { position: relative; flex: 1; min-height: 0; overflow: hidden; background: var(--background); }
+.web { position: absolute; inset: 0; padding: 18px 16px; overflow: hidden; }
+.web h2 { font: 700 22px/28px var(--sans); margin: 0 0 4px; color: var(--onSurface); }
+.web .lead { font: 400 13px/19px var(--sans); color: var(--onSurfaceVariant); margin: 0 0 16px; }
+.sk { background: var(--skeleton); border-radius: 8px; }
+.sk.hero { height: 96px; border-radius: 16px; margin-bottom: 14px; }
+.cards { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.card-sk { background: var(--surface); border: 1px solid var(--outline); border-radius: 14px; padding: 12px; display: flex; flex-direction: column; gap: 8px; }
+.web .tag { position: absolute; left: 16px; bottom: 14px; font: 400 11px var(--mono); color: var(--onSurfaceVariant);
+  background: var(--surface); border: 1px solid var(--outline); padding: 3px 8px; border-radius: 8px; }
+iframe.real { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; background: #fff; display: none; }
+body.real-web iframe.real { display: block; }
+body.real-web .web { display: none; }
+
+/* overlays */
+.overlay { position: absolute; inset: 0; display: none; align-items: center; justify-content: center; padding: 22px; }
+body[data-state="loading"] .ov-load, body[data-state="waking"] .ov-load { display: flex; }
+body[data-state="offline"] .ov-error, body[data-state="error"] .ov-error { display: flex; }
+.ov-load { background: var(--background); }
+body[data-state="waking"] .ov-load { background: color-mix(in srgb, var(--background) 78%, transparent); }
+.ov-error { background: var(--background); }
+.card { width: 100%; max-width: 340px; background: var(--surface); border-radius: 24px; box-shadow: var(--shadow-3);
+  padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; text-align: center; }
+.card img { width: 100%; height: 118px; object-fit: cover; border-radius: 16px; }
+.ov-error .card img { height: 132px; }
+.card h3 { font: 700 17px/22px var(--sans); margin: 0; color: var(--onSurface); }
+.card p { font: 400 12.5px/18px var(--sans); margin: 0; color: var(--onSurfaceVariant); }
+.spinner { width: 30px; height: 30px; border-radius: 50%; border: 3px solid var(--surfaceVariant);
+  border-top-color: var(--primary); animation: spin .85s linear infinite; }
+.chip { font: 400 11px var(--mono); color: var(--onSurfaceVariant); background: var(--surfaceVariant);
+  padding: 4px 10px; border-radius: 9px; }
+.btn-retry { margin-top: 4px; width: 100%; height: 44px; border: 0; border-radius: 14px; cursor: pointer;
+  background: var(--primary); color: var(--onPrimary); font: 600 13.5px var(--sans);
+  display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+
+/* barra inferior */
+.bottombar { display: flex; background: var(--surface); border-top: 1px solid var(--outline); flex: 0 0 auto;
+  padding: 6px 4px 10px; }
+body.layout-tablet .bottombar { display: none; }
+.navitem { flex: 1; border: 0; background: none; display: flex; flex-direction: column; align-items: center; gap: 3px;
+  color: var(--onSurfaceVariant); font: 500 10.5px var(--sans); cursor: pointer; padding: 4px 0; }
+.navitem .pill { display: grid; place-items: center; width: 56px; height: 30px; border-radius: 15px; }
+.navitem[aria-pressed="true"] { color: var(--onSurface); }
+.navitem[aria-pressed="true"] .pill { background: var(--secondaryContainer); color: var(--onSecondaryContainer); }
+.navitem[disabled] { opacity: .38; }
+
+/* hoja de estado */
+.sheet-scrim { position: absolute; inset: 0; background: var(--scrim); opacity: 0; pointer-events: none;
+  transition: opacity .2s; z-index: 8; }
+.sheet { position: absolute; left: 0; right: 0; bottom: 0; z-index: 9; background: var(--surface);
+  border-radius: 26px 26px 0 0; padding: 10px 22px 20px; transform: translateY(102%);
+  transition: transform .28s cubic-bezier(.2, .7, .2, 1); box-shadow: var(--shadow-3);
+  max-height: 88%; overflow-y: auto; }
+body.sheet-open .sheet { transform: translateY(0); }
+body.sheet-open .sheet-scrim { opacity: 1; pointer-events: auto; }
+.handle { width: 34px; height: 4px; border-radius: 2px; background: var(--outline); margin: 2px auto 14px; }
+.sheet-head { display: flex; align-items: center; gap: 12px; margin-bottom: 14px; }
+.sheet-head .ic { width: 44px; height: 44px; border-radius: 12px; background: var(--primaryContainer);
+  color: var(--onPrimaryContainer); display: grid; place-items: center; flex: 0 0 auto; }
+.sheet-head h3 { font: 700 17px/22px var(--sans); margin: 0; color: var(--onSurface); }
+.sheet-head p { font: 400 12px/17px var(--sans); margin: 2px 0 0; color: var(--onSurfaceVariant); }
+.sheet-head .close { margin-left: auto; }
+.diag { background: var(--surfaceVariant); border-radius: 16px; padding: 14px; display: flex; flex-direction: column; gap: 11px; }
+.diag .row { display: flex; align-items: center; justify-content: space-between; gap: 10px; }
+.diag .label { font: 500 12px var(--sans); color: var(--onSurfaceVariant); }
+.diag .value { display: inline-flex; align-items: center; gap: 6px; font: 600 13px var(--sans); color: var(--onSurface); }
+.diag .value svg { width: 17px; height: 17px; fill: currentColor; }
+.diag hr { border: 0; border-top: 1px solid color-mix(in srgb, var(--outline) 60%, transparent); margin: 0; }
+.diag .url { font: 400 11px/16px var(--mono); color: var(--primary); word-break: break-all; }
+.switch-card { margin-top: 14px; background: color-mix(in srgb, var(--surfaceVariant) 70%, transparent);
+  border-radius: 16px; padding: 12px 14px; display: flex; align-items: center; gap: 12px; }
+.switch-card .txt { flex: 1; }
+.switch-card strong { font: 600 14px var(--sans); display: block; color: var(--onSurface); }
+.switch-card span { font: 400 12px/17px var(--sans); color: var(--onSurfaceVariant); }
+.switch { width: 40px; height: 22px; border-radius: 11px; background: var(--outline); position: relative;
+  cursor: pointer; border: 0; flex: 0 0 auto; transition: background .18s; }
+.switch::after { content: ''; position: absolute; top: 3px; left: 3px; width: 16px; height: 16px; border-radius: 50%;
+  background: #fff; transition: transform .18s; box-shadow: 0 1px 2px rgba(0,0,0,.3); }
+.switch[aria-checked="true"] { background: var(--primary); }
+.switch[aria-checked="true"]::after { transform: translateX(18px); }
+.sheet-actions { display: flex; flex-direction: column; gap: 10px; margin-top: 16px; }
+.filled { height: 48px; border: 0; border-radius: 14px; background: var(--primary); color: var(--onPrimary);
+  font: 600 13.5px var(--sans); cursor: pointer; display: inline-flex; align-items: center; justify-content: center; gap: 8px; }
+.outlined { height: 44px; border: 1px solid var(--outline); border-radius: 14px; background: transparent;
+  color: var(--primary); font: 600 13.5px var(--sans); cursor: pointer; display: inline-flex; align-items: center;
+  justify-content: center; gap: 8px; }
+.outlined:hover, .filled:hover { filter: brightness(1.06); }
+
+@media (max-width: 780px) {
+  body { flex-direction: column; align-items: center; overflow: auto; padding: 14px; }
+  .controls { width: 100%; flex: 0 0 auto; order: 2; }
+  .device, body.layout-tablet .device { width: 100%; max-width: 420px; height: 720px; }
+}
+</style>
+</head>
+<body data-state="synced" class="layout-phone">
+
+<aside class="controls">
+  <div class="brand">
+    <div class="logo">Σ</div>
+    <div>
+      <h1>Bidaia · Matematikak</h1>
+      <p class="sub">Vista previa de la UI (no es la app compilada)</p>
+    </div>
+  </div>
+
+  <p class="sub">Reproduce los colores, tipografías y cadenas reales de <code>Color.kt</code>, <code>Type.kt</code> y
+    <code>values{,-eu,-en}/strings.xml</code>. Pulsa <b>Actualizar</b> en el móvil para ver el flujo completo.</p>
+
+  <div class="group">
+    <label>Idioma</label>
+    <div class="seg" data-seg="lang">
+      <button data-value="es" aria-pressed="true">Español</button>
+      <button data-value="eu" aria-pressed="false">Euskera</button>
+      <button data-value="en" aria-pressed="false">English</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <label>Tema</label>
+    <div class="seg" data-seg="theme">
+      <button data-value="light" aria-pressed="true">Claro</button>
+      <button data-value="dark" aria-pressed="false">Oscuro</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <label>Formato</label>
+    <div class="seg" data-seg="layout">
+      <button data-value="phone" aria-pressed="true">Móvil</button>
+      <button data-value="tablet" aria-pressed="false">Tablet ≥600dp</button>
+    </div>
+  </div>
+
+  <div class="group">
+    <label>Estado</label>
+    <div class="seg" data-seg="state">
+      <button data-value="loading" aria-pressed="false">Cargando</button>
+      <button data-value="waking" aria-pressed="false">Render</button>
+      <button data-value="synced" aria-pressed="true">Listo</button>
+      <button data-value="offline" aria-pressed="false">Offline</button>
+      <button data-value="error" aria-pressed="false">Error</button>
+    </div>
+  </div>
+
+  <button class="ghost" id="openSheet">Abrir hoja de estado</button>
+
+  <label class="check"><input type="checkbox" id="realWeb" /> Cargar la web real en el WebView</label>
+
+  <div class="group" style="margin-top:2px">
+    <label>En tu móvil</label>
+    <div class="qr-card">
+      <figure>
+        <a href="https://github.com/inigo9937-hash/Bidaia/releases/download/debug-latest/app-debug.apk"><img src="assets/qr-apk.png" alt="Código QR del APK de depuración" /></a>
+        <figcaption><a href="https://github.com/inigo9937-hash/Bidaia/releases/download/debug-latest/app-debug.apk">APK real</a><br />Escanéalo con la cámara o toca el enlace</figcaption>
+      </figure>
+      <figure>
+        <a href="https://8000-ixsfql3l4kbsxlub16gmr.e2b.app/"><img src="assets/qr-preview.png" alt="Código QR de esta vista previa" /></a>
+        <figcaption><a href="https://8000-ixsfql3l4kbsxlub16gmr.e2b.app/">Esta vista previa</a><br />Ábrela en el móvil (URL temporal de esta sesión)</figcaption>
+      </figure>
+    </div>
+  </div>
+
+  <p class="note phone-hint" style="border:0;padding-top:0">
+    Estás en una pantalla estrecha: la maqueta ya se adapta como en el móvil. Para tocar la app de verdad,
+    instala el APK (Android pedirá permitir «instalar apps desconocidas»; está firmado con el keystore de depuración de CI).
+  </p>
+
+  <p class="note">
+    <b>Real:</b> paleta, tipografías, textos es/eu/en, estructura del header, navegación, overlays y hoja.<br />
+    <b>Simulado:</b> el contenido de la web (marcador), el cronómetro del arranque en frío y los tiempos de red.
+  </p>
+</aside>
+
+<div class="stage">
+  <div class="device">
+    <div class="screen">
+      <div class="statusbar">
+        <span>9:41</span>
+        <span class="icons">
+          <svg viewBox="0 0 24 24"><path d="M1 9l2 2c4.97-4.97 13.03-4.97 18 0l2-2C16.93 2.93 7.08 2.93 1 9zm8 8l3 3 3-3a4.24 4.24 0 0 0-6 0zm-4-4l2 2a7.07 7.07 0 0 1 10 0l2-2C15.14 9.14 8.87 9.14 5 13z"/></svg>
+          <svg viewBox="0 0 24 24"><path d="M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4z"/></svg>
+        </span>
+      </div>
+
+      <div class="app">
+        <div class="rail">
+          <button class="fab" data-action="refresh" aria-label="Actualizar">
+            <svg class="refresh-icon" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+          </button>
+          <button class="item" disabled aria-pressed="false" data-i18n-aria="action_back">
+            <span class="pill"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span>
+            <span data-i18n="action_back"></span>
+          </button>
+          <button class="item" aria-pressed="false" data-i18n-aria="action_forward">
+            <span class="pill"><svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></span>
+            <span data-i18n="action_forward"></span>
+          </button>
+          <button class="item" aria-pressed="false" data-action="home" data-i18n-aria="action_home">
+            <span class="pill"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span>
+            <span data-i18n="action_home"></span>
+          </button>
+          <button class="item" aria-pressed="false" data-action="sheet" data-i18n-aria="action_sync_info">
+            <span class="pill"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></span>
+            <span data-i18n="action_sync_info"></span>
+          </button>
+        </div>
+
+        <div class="main">
+          <div class="topbar">
+            <div class="row">
+              <div class="logo-sq">Σ</div>
+              <div class="titles">
+                <div class="page-title">Matematikak</div>
+                <button class="badge emerald" id="badge" data-action="sheet">
+                  <span class="dot"></span>
+                  <svg id="badgeIcon" viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM10 17l-3.5-3.5 1.41-1.41L10 14.17 15.09 9.09 16.5 10.5 10 17z"/></svg>
+                  <span id="badgeText">—</span>
+                </button>
+              </div>
+              <button class="btn-refresh" data-action="refresh">
+                <svg class="refresh-icon" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                <span data-i18n="action_refresh"></span>
+              </button>
+              <button class="iconbtn" data-action="sheet" data-i18n-aria="action_sync_info">
+                <svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6a6 6 0 0 1 5.3 8.8l1.46 1.46A8 8 0 0 0 12 4zm0 14a6 6 0 0 1-5.3-8.8L5.24 7.74A8 8 0 0 0 12 20v3l4-4-4-4v3z"/></svg>
+              </button>
+            </div>
+            <div class="progress"><div class="bar"></div></div>
+          </div>
+
+          <div class="content">
+            <div class="web">
+              <h2>Matematikak</h2>
+              <p class="lead">Contenido servido desde matematikak.onrender.com</p>
+              <div class="sk hero"></div>
+              <div class="cards">
+                <div class="card-sk"><div class="sk" style="height:11px;width:70%"></div><div class="sk" style="height:9px;width:100%"></div><div class="sk" style="height:9px;width:85%"></div></div>
+                <div class="card-sk"><div class="sk" style="height:11px;width:60%"></div><div class="sk" style="height:9px;width:95%"></div><div class="sk" style="height:9px;width:70%"></div></div>
+                <div class="card-sk"><div class="sk" style="height:11px;width:80%"></div><div class="sk" style="height:9px;width:90%"></div></div>
+                <div class="card-sk"><div class="sk" style="height:11px;width:55%"></div><div class="sk" style="height:9px;width:100%"></div></div>
+              </div>
+              <div class="tag">WebView · marcador</div>
+            </div>
+            <iframe class="real" id="realFrame" title="matematikak.onrender.com"></iframe>
+
+            <div class="overlay ov-load">
+              <div class="card">
+                <img src="assets/sync-illustration.jpg" alt="" />
+                <div class="spinner"></div>
+                <h3 id="loadTitle" data-i18n="loading_title"></h3>
+                <p id="loadSub" data-i18n="loading_subtitle"></p>
+              </div>
+            </div>
+
+            <div class="overlay ov-error">
+              <div class="card">
+                <img src="assets/sync-illustration.jpg" alt="" />
+                <h3 id="errTitle"></h3>
+                <p id="errBody"></p>
+                <div class="chip" id="errDetail" hidden></div>
+                <button class="btn-retry" data-action="refresh">
+                  <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+                  <span data-i18n="action_retry"></span>
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <div class="bottombar">
+            <button class="navitem" disabled aria-pressed="false" data-i18n-aria="action_back">
+              <span class="pill"><svg viewBox="0 0 24 24"><path d="M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20v-2z"/></svg></span>
+              <span data-i18n="action_back"></span>
+            </button>
+            <button class="navitem" aria-pressed="false" data-i18n-aria="action_forward">
+              <span class="pill"><svg viewBox="0 0 24 24"><path d="M12 4l-1.41 1.41L16.17 11H4v2h12.17l-5.58 5.59L12 20l8-8z"/></svg></span>
+              <span data-i18n="action_forward"></span>
+            </button>
+            <button class="navitem" aria-pressed="false" data-action="home" data-i18n-aria="action_home">
+              <span class="pill"><svg viewBox="0 0 24 24"><path d="M10 20v-6h4v6h5v-8h3L12 3 2 12h3v8z"/></svg></span>
+              <span data-i18n="action_home"></span>
+            </button>
+            <button class="navitem" aria-pressed="true" data-action="refresh" data-i18n-aria="action_refresh">
+              <span class="pill"><svg class="refresh-icon" viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg></span>
+              <span data-i18n="action_refresh"></span>
+            </button>
+            <button class="navitem" aria-pressed="false" data-action="sheet" data-i18n-aria="action_sync_info">
+              <span class="pill"><svg viewBox="0 0 24 24"><path d="M11 7h2v2h-2zm0 4h2v6h-2zm1-9C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg></span>
+              <span data-i18n="action_sync_info"></span>
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="sheet-scrim" data-action="closeSheet"></div>
+      <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheetTitle">
+        <div class="handle"></div>
+        <div class="sheet-head">
+          <div class="ic"><svg viewBox="0 0 24 24"><path d="M12 4V1L8 5l4 4V6a6 6 0 0 1 5.3 8.8l1.46 1.46A8 8 0 0 0 12 4zm0 14a6 6 0 0 1-5.3-8.8L5.24 7.74A8 8 0 0 0 12 20v3l4-4-4-4v3z"/></svg></div>
+          <div>
+            <h3 id="sheetTitle" data-i18n="sync_sheet_title"></h3>
+            <p data-i18n="sync_sheet_subtitle"></p>
+          </div>
+          <button class="iconbtn close" data-action="closeSheet" data-i18n-aria="close_sheet">
+            <svg viewBox="0 0 24 24"><path d="M19 6.41L17.59 5 12 10.59 6.41 5 5 6.41 10.59 12 5 17.59 6.41 19 12 13.41 17.59 19 19 17.59 13.41 12z"/></svg>
+          </button>
+        </div>
+
+        <div class="diag">
+          <div class="row">
+            <span class="label" data-i18n="sync_last_check_label"></span>
+            <span class="value"><svg id="dLastIcon" viewBox="0 0 24 24"><path d="M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96z"/></svg><span id="dLast"></span></span>
+          </div>
+          <hr />
+          <div class="row">
+            <span class="label" data-i18n="sync_server_status_label"></span>
+            <span class="value"><svg viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm-2 15l-5-5 1.41-1.41L10 14.17l7.59-7.59L19 8l-9 9z"/></svg><span id="dServer"></span></span>
+          </div>
+          <hr />
+          <div class="row">
+            <span class="label" data-i18n="sync_refresh_count_label"></span>
+            <span class="value"><svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg><span id="dCount">0</span></span>
+          </div>
+          <hr />
+          <div>
+            <div class="label" style="margin-bottom:3px" data-i18n="sync_current_url_label"></div>
+            <div class="url" id="dUrl">https://matematikak.onrender.com/</div>
+          </div>
+        </div>
+
+        <div class="switch-card">
+          <div class="txt">
+            <strong data-i18n="sync_auto_refresh_title"></strong>
+            <span data-i18n="sync_auto_refresh_desc"></span>
+          </div>
+          <button class="switch" role="switch" aria-checked="true" id="autoRefresh" aria-label="auto refresh"></button>
+        </div>
+
+        <div class="sheet-actions">
+          <button class="filled" data-action="refreshFromSheet">
+            <svg viewBox="0 0 24 24"><path d="M17.65 6.35A7.958 7.958 0 0 0 12 4a8 8 0 1 0 7.73 10h-2.08A6 6 0 1 1 12 6c1.66 0 3.14.69 4.22 1.78L13 11h7V4l-2.35 2.35z"/></svg>
+            <span data-i18n="sync_clear_cache_button"></span>
+          </button>
+          <button class="outlined" data-action="closeSheet">
+            <svg viewBox="0 0 24 24"><path d="M19 19H5V5h7V3H5c-1.11 0-2 .9-2 2v14c0 1.1.89 2 2 2h14c1.1 0 2-.9 2-2v-7h-2v7zM14 3v2h3.59l-9.83 9.83 1.41 1.41L19 6.41V10h2V3h-7z"/></svg>
+            <span data-i18n="action_open_browser"></span>
+          </button>
+          <button class="outlined" data-action="closeSheet">
+            <svg viewBox="0 0 24 24"><path d="M18 16.08c-.76 0-1.44.3-1.96.77L8.91 12.7c.05-.23.09-.46.09-.7s-.04-.47-.09-.7l7.05-4.11c.54.5 1.25.81 2.04.81a3 3 0 1 0-3-3c0 .24.04.47.09.7L8.04 9.81A3 3 0 1 0 6 15c.79 0 1.5-.31 2.04-.81l7.12 4.16c-.05.21-.08.43-.08.65a2.92 2.92 0 1 0 2.92-2.92z"/></svg>
+            <span data-i18n="sync_share_button"></span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+const STR = {
+ "es": {
+  "app_name": "Matematikak",
+  "action_refresh": "Actualizar",
+  "action_home": "Inicio",
+  "action_back": "Atrás",
+  "action_forward": "Adelante",
+  "action_sync_info": "Estado",
+  "action_open_browser": "Abrir en navegador",
+  "action_share": "Compartir",
+  "action_retry": "Reintentar",
+  "status_synced": "Actualizado %1$s",
+  "status_never_synced": "Sin sincronizar",
+  "status_syncing": "Actualizando desde el servidor…",
+  "status_waking_server": "Despertando servidor en Render…",
+  "status_offline": "Sin conexión a internet",
+  "loading_title": "Cargando Matematikak…",
+  "loading_subtitle": "Obteniendo la última versión directamente del servidor.",
+  "loading_waking_subtitle": "El servidor en Render se está iniciando. Esto puede tardar unos segundos…",
+  "error_offline_title": "No hay conexión a internet",
+  "error_offline_body": "Comprueba tu Wi-Fi o datos móviles y pulsa Actualizar para cargar los últimos contenidos de Matematikak.",
+  "error_server_title": "No se pudo cargar la página",
+  "error_server_body": "El servidor puede estar iniciándose o temporalmente ocupado. Pulsa Actualizar para forzar una recarga limpia.",
+  "sync_sheet_title": "Garantía de actualización",
+  "sync_sheet_subtitle": "Cada pulsación en Actualizar evita la caché local y solicita la última versión directa desde el servidor.",
+  "sync_auto_refresh_title": "Actualizar al abrir la app",
+  "sync_auto_refresh_desc": "Fuerza una recarga sin caché cada vez que inicias Matematikak.",
+  "sync_clear_cache_button": "Limpiar caché y recargar ahora",
+  "sync_share_button": "Compartir enlace",
+  "share_chooser_title": "Compartir Matematikak",
+  "sync_last_check_label": "Última comprobación en vivo",
+  "sync_server_status_label": "Respuesta del servidor",
+  "sync_server_status_http": "HTTP %1$d · Sin caché",
+  "sync_server_status_connected": "Conectado",
+  "sync_refresh_count_label": "Recargas sin caché",
+  "sync_current_url_label": "Dirección activa",
+  "sync_illustration_desc": "Ilustración de sincronización matemática",
+  "close_sheet": "Cerrar"
+ },
+ "eu": {
+  "app_name": "Matematikak",
+  "action_refresh": "Eguneratu",
+  "action_home": "Hasiera",
+  "action_back": "Atzera",
+  "action_forward": "Aurrera",
+  "action_sync_info": "Egoera",
+  "action_open_browser": "Ireki nabigatzailean",
+  "action_share": "Partekatu",
+  "action_retry": "Saiatu berriro",
+  "status_synced": "Eguneratuta %1$s",
+  "status_never_synced": "Sinkronizatu gabe",
+  "status_syncing": "Zerbitzaritik eguneratzen…",
+  "status_waking_server": "Render-eko zerbitzaria esnatzen…",
+  "status_offline": "Ez dago internet konexiorik",
+  "loading_title": "Matematikak kargatzen…",
+  "loading_subtitle": "Azken bertsioa zuzenean zerbitzaritik lortzen.",
+  "loading_waking_subtitle": "Render-eko zerbitzaria abiarazten ari da. Segundo batzuk behar izan ditzake…",
+  "error_offline_title": "Ez dago internet konexiorik",
+  "error_offline_body": "Egiaztatu Wi-Fi edo datu mugikorrak, eta sakatu Eguneratu azken edukiak kargatzeko.",
+  "error_server_title": "Ezin izan da orria kargatu",
+  "error_server_body": "Zerbitzaria abiarazten ari da edo aldi batez lanpetuta egon daiteke. Sakatu Eguneratu karga garbia derrigortzeko.",
+  "sync_sheet_title": "Eguneratzearen bermea",
+  "sync_sheet_subtitle": "Eguneratu sakatze bakoitzean tokiko cachea saihesten da, eta azken bertsioa zuzenean zerbitzaritik eskatzen da.",
+  "sync_auto_refresh_title": "Eguneratu aplikazioa irekitzean",
+  "sync_auto_refresh_desc": "Cache gabe berriz kargatzera behartzen du Matematikak abiarazten duzun bakoitzean.",
+  "sync_clear_cache_button": "Garbitu cachea eta kargatu berriro orain",
+  "sync_share_button": "Partekatu esteka",
+  "share_chooser_title": "Partekatu Matematikak",
+  "sync_last_check_label": "Azken zuzeneko egiaztapena",
+  "sync_server_status_label": "Zerbitzariaren erantzuna",
+  "sync_server_status_http": "HTTP %1$d · Cache gabe",
+  "sync_server_status_connected": "Konektatuta",
+  "sync_refresh_count_label": "Cache gabelo berriz kargak",
+  "sync_current_url_label": "Helbide aktiboa",
+  "sync_illustration_desc": "Sinkronizazio matematikoaren ilustrazioa",
+  "close_sheet": "Itxi"
+ },
+ "en": {
+  "app_name": "Matematikak",
+  "action_refresh": "Refresh",
+  "action_home": "Home",
+  "action_back": "Back",
+  "action_forward": "Forward",
+  "action_sync_info": "Status",
+  "action_open_browser": "Open in browser",
+  "action_share": "Share",
+  "action_retry": "Retry",
+  "status_synced": "Updated %1$s",
+  "status_never_synced": "Not synced yet",
+  "status_syncing": "Updating from the server…",
+  "status_waking_server": "Waking up the server on Render…",
+  "status_offline": "No internet connection",
+  "loading_title": "Loading Matematikak…",
+  "loading_subtitle": "Fetching the latest version straight from the server.",
+  "loading_waking_subtitle": "The server on Render is starting up. This may take a few seconds…",
+  "error_offline_title": "No internet connection",
+  "error_offline_body": "Check your Wi-Fi or mobile data and tap Refresh to load the latest Matematikak content.",
+  "error_server_title": "The page could not be loaded",
+  "error_server_body": "The server may be starting up or temporarily busy. Tap Refresh to force a clean reload.",
+  "sync_sheet_title": "Refresh guarantee",
+  "sync_sheet_subtitle": "Every tap on Refresh skips the local cache and requests the latest version straight from the server.",
+  "sync_auto_refresh_title": "Refresh when the app opens",
+  "sync_auto_refresh_desc": "Forces a cache-free reload every time you start Matematikak.",
+  "sync_clear_cache_button": "Clear cache and reload now",
+  "sync_share_button": "Share link",
+  "share_chooser_title": "Share Matematikak",
+  "sync_last_check_label": "Last live check",
+  "sync_server_status_label": "Server response",
+  "sync_server_status_http": "HTTP %1$d · No cache",
+  "sync_server_status_connected": "Connected",
+  "sync_refresh_count_label": "Cache-free reloads",
+  "sync_current_url_label": "Active address",
+  "sync_illustration_desc": "Math sync illustration",
+  "close_sheet": "Close"
+ }
+};
+
+const state = { lang: 'es', theme: 'light', layout: 'phone', visual: 'synced',
+  lastSync: Date.now() - 7 * 60 * 1000, syncCount: 3, httpStatus: 200, autoRefresh: true, timers: [] };
+
+const $ = (sel) => document.querySelector(sel);
+const $$ = (sel) => Array.from(document.querySelectorAll(sel));
+
+function t(key, ...args) {
+  const table = STR[state.lang] || STR.es;
+  let text = table[key] ?? STR.es[key] ?? key;
+  let index = 0;
+  return text.replace(/%\d+\$[sd]/g, () => {
+    const value = args[index++];
+    return value == null ? '' : String(value);
+  });
+}
+
+const pad = (n) => String(n).padStart(2, '0');
+function hhmmss(millis) {
+  const d = new Date(millis);
+  return `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}`;
+}
+
+const ICONS = {
+  cloud: 'M19.35 10.04A7.49 7.49 0 0 0 12 4C9.11 4 6.6 5.64 5.35 8.04A5.994 5.994 0 0 0 0 14c0 3.31 2.69 6 6 6h13c2.76 0 5-2.24 5-5 0-2.64-2.05-4.78-4.65-4.96zM10 17l-3.5-3.5 1.41-1.41L10 14.17 15.09 9.09 16.5 10.5 10 17z',
+  cloudOff: 'M19.35 10.04C18.67 6.59 15.64 4 12 4c-1.48 0-2.85.43-4.01 1.17l1.46 1.46C10.21 6.23 11.08 6 12 6c3.04 0 5.5 2.46 5.5 5.5v.5H19c1.66 0 3 1.34 3 3 0 1.13-.64 2.11-1.56 2.62l1.45 1.45C22.16 18.16 23 16.68 23 15c0-2.64-2.05-4.78-4.65-4.96zM3 5.27l2.75 2.74C2.56 8.15 0 10.77 0 14c0 3.31 2.69 6 6 6h11.73l2 2L21 20.73 4.27 4 3 5.27zM7.73 10l8 8H6c-2.21 0-4-1.79-4-4s1.79-4 4-4h1.73z',
+  sync: 'M12 4V1L8 5l4 4V6a6 6 0 0 1 5.3 8.8l1.46 1.46A8 8 0 0 0 12 4zm0 14a6 6 0 0 1-5.3-8.8L5.24 7.74A8 8 0 0 0 12 20v3l4-4-4-4v3z'
+};
+
+function badgeFor(visual) {
+  switch (visual) {
+    case 'offline': return { cls: 'red', icon: 'cloudOff', text: t('status_offline') };
+    case 'error': return { cls: 'red', icon: 'cloudOff', text: state.httpStatus ? `HTTP ${state.httpStatus}` : t('error_server_title') };
+    case 'waking': return { cls: 'amber', icon: 'sync', text: t('status_waking_server') };
+    case 'loading': return { cls: 'blue', icon: 'sync', text: t('status_syncing') };
+    default: return {
+      cls: 'emerald', icon: 'cloud',
+      text: state.lastSync ? t('status_synced', hhmmss(state.lastSync)) : t('status_never_synced')
+    };
+  }
+}
+
+function render() {
+  document.documentElement.dataset.theme = state.theme;
+  document.documentElement.lang = state.lang;
+  document.body.className = `layout-${state.layout}${document.body.classList.contains('sheet-open') ? ' sheet-open' : ''}${document.body.classList.contains('real-web') ? ' real-web' : ''}`;
+  document.body.dataset.state = state.visual;
+
+  $$('[data-i18n]').forEach((el) => { el.textContent = t(el.dataset.i18n); });
+  $$('[data-i18n-aria]').forEach((el) => { el.setAttribute('aria-label', t(el.dataset.i18nAria)); });
+
+  const badge = badgeFor(state.visual);
+  const badgeEl = $('#badge');
+  badgeEl.className = `badge ${badge.cls}`;
+  badgeEl.title = badge.text;
+  $('#badgeText').textContent = badge.text;
+  $('#badgeIcon').firstElementChild.setAttribute('d', ICONS[badge.icon]);
+
+  // overlay de carga
+  const waking = state.visual === 'waking';
+  $('#loadTitle').textContent = waking ? t('status_waking_server') : t('loading_title');
+  $('#loadSub').textContent = waking ? t('loading_waking_subtitle') : t('loading_subtitle');
+
+  // overlay de error
+  const isOffline = state.visual === 'offline';
+  $('#errTitle').textContent = isOffline ? t('error_offline_title') : t('error_server_title');
+  $('#errBody').textContent = isOffline ? t('error_offline_body') : t('error_server_body');
+  const detail = isOffline ? '' : (state.httpStatus ? `HTTP ${state.httpStatus}` : '');
+  $('#errDetail').hidden = !detail;
+  $('#errDetail').textContent = detail;
+
+  // hoja de diagnóstico
+  $('#dLast').textContent = state.lastSync ? t('status_synced', hhmmss(state.lastSync)) : t('status_never_synced');
+  $('#dLastIcon').firstElementChild.setAttribute('d', state.visual === 'offline' ? ICONS.cloudOff : ICONS.cloud);
+  $('#dServer').textContent = state.visual === 'offline'
+    ? t('status_offline')
+    : (state.httpStatus ? t('sync_server_status_http', state.httpStatus) : t('sync_server_status_connected'));
+  $('#dCount').textContent = String(state.syncCount);
+  $('#autoRefresh').setAttribute('aria-checked', String(state.autoRefresh));
+
+  // iconos girando mientras carga
+  $$('.refresh-icon').forEach((el) => el.classList.toggle('spin', state.visual === 'loading' || state.visual === 'waking'));
+
+  // navegación: no hay historial en el prototipo
+  $$('.navitem, .rail .item').forEach((el) => {
+    const pressed = el.dataset.action === 'sheet' ? document.body.classList.contains('sheet-open')
+      : el.dataset.action === 'refresh' ? state.visual === 'loading' || state.visual === 'waking'
+      : false;
+    el.setAttribute('aria-pressed', String(pressed));
+  });
+}
+
+function clearTimers() { state.timers.forEach(clearTimeout); state.timers = []; }
+
+function startRefresh() {
+  clearTimers();
+  state.visual = 'loading';
+  render();
+  state.timers.push(setTimeout(() => {
+    if (state.visual === 'loading') { state.visual = 'waking'; render(); }
+  }, 2500));
+  state.timers.push(setTimeout(() => {
+    state.visual = 'synced';
+    state.lastSync = Date.now();
+    state.syncCount += 1;
+    state.httpStatus = 200;
+    render();
+  }, 5200));
+}
+
+document.addEventListener('click', (event) => {
+  const target = event.target.closest('[data-action], [data-seg] button, #autoRefresh');
+  if (!target) return;
+
+  if (target.id === 'autoRefresh') {
+    state.autoRefresh = !state.autoRefresh;
+    render();
+    return;
+  }
+
+  if (target.closest('[data-seg]')) {
+    const seg = target.closest('[data-seg]');
+    const value = target.dataset.value;
+    seg.querySelectorAll('button').forEach((b) => b.setAttribute('aria-pressed', String(b === target)));
+    if (seg.dataset.seg === 'lang') state.lang = value;
+    if (seg.dataset.seg === 'theme') state.theme = value;
+    if (seg.dataset.seg === 'layout') state.layout = value;
+    if (seg.dataset.seg === 'state') {
+      clearTimers();
+      state.visual = value;
+      if (value === 'error') state.httpStatus = 502;
+      if (value === 'synced' || value === 'offline') state.httpStatus = value === 'synced' ? 200 : null;
+    }
+    render();
+    return;
+  }
+
+  switch (target.dataset.action) {
+    case 'refresh':
+    case 'refreshFromSheet':
+      document.body.classList.remove('sheet-open');
+      startRefresh();
+      break;
+    case 'sheet':
+      document.body.classList.add('sheet-open');
+      render();
+      break;
+    case 'closeSheet':
+      document.body.classList.remove('sheet-open');
+      render();
+      break;
+    case 'home':
+      startRefresh();
+      break;
+  }
+});
+
+$('#openSheet').addEventListener('click', () => {
+  document.body.classList.add('sheet-open');
+  render();
+});
+
+$('#realWeb').addEventListener('change', (event) => {
+  document.body.classList.toggle('real-web', event.target.checked);
+  const frame = $('#realFrame');
+  if (event.target.checked && !frame.src.startsWith('http')) {
+    frame.src = 'https://matematikak.onrender.com/';
+  }
+});
+
+render();
+</script>
+</body>
+</html>

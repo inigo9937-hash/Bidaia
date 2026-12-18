@@ -132,6 +132,23 @@ No se solicitan permisos de almacenamiento, ubicación, cámara ni contactos.
 
 ---
 
+## Vista previa de la UI
+
+`preview/` contiene una maqueta navegable en un único HTML que recrea la app con los recursos
+reales (paleta, tipografías y las 36 cadenas en es/eu/en): estados de carga, arranque en frío,
+sin conexión, error, y la hoja de diagnóstico, con conmutador de idioma, tema y formato.
+
+```bash
+python3 -m http.server 8000 --directory preview   # → http://localhost:8000
+```
+
+Sirve para revisar diseño sin emulador. Los textos se regeneran desde los `strings.xml` con
+`python3 preview/generate.py`; más detalles en [`preview/README.md`](preview/README.md).
+Para probar la app de verdad, instala el APK de la *release* rolling:
+<https://github.com/inigo9937-hash/Bidaia/releases/download/debug-latest/app-debug.apk>
+
+---
+
 ## Compilación y pruebas
 
 Requisitos: JDK 21 y Android SDK (API 36). No hace falta `local.properties` si
