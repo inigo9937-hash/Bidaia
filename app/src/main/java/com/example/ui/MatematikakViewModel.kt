@@ -5,6 +5,7 @@ import androidx.lifecycle.AndroidViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.data.NetworkSyncMonitor
 import com.example.data.ServerProbeResult
+import com.example.data.SyncPreferences
 import com.example.data.SyncPreferencesRepository
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -107,16 +108,28 @@ class MatematikakViewModel(application: Application) : AndroidViewModel(applicat
   }
 
   private fun observePreferencesAndLaunch() {
-    // Dispatch initial page load immediately so WebView never stalls on startup
-    forceRefresh(targetUrl = SyncPreferencesRepository.BASE_MATEMATIKAK_URL)
-
     viewModelScope.launch {
-      val initialPrefs = preferencesRepository.preferencesFlow.first()
+      // DataStore's first read is a cheap disk read, so the WebView still gets its first
+      // navigation almost immediately while we honour the user's launch preference.
+      val initialPrefs =
+        try {
+          preferencesRepository.preferencesFlow.first()
+        } catch (_: Exception) {
+          // Corrupted or unreadable preferences must never leave the app on a blank screen.
+          SyncPreferences()
+        }
+
       _uiState.update {
         it.copy(
           lastSyncedMillis = initialPrefs.lastSyncedMillis,
           autoRefreshOnLaunch = initialPrefs.autoRefreshOnLaunch,
         )
+      }
+
+      if (initialPrefs.autoRefreshOnLaunch) {
+        forceRefresh(targetUrl = SyncPreferencesRepository.BASE_MATEMATIKAK_URL)
+      } else {
+        loadNormally(targetUrl = SyncPreferencesRepository.BASE_MATEMATIKAK_URL)
       }
 
       preferencesRepository.preferencesFlow.collect { prefs ->
@@ -131,6 +144,37 @@ class MatematikakViewModel(application: Application) : AndroidViewModel(applicat
   }
 
   /**
+   * Loads [targetUrl] using the WebView's normal cache policy. Used when the user has switched off
+   * "Actualizar al abrir la app", so start-up stays fast instead of always bypassing the cache.
+   */
+  fun loadNormally(targetUrl: String = _uiState.value.currentUrl) {
+    val cleanUrl = targetUrl.ifBlank { SyncPreferencesRepository.BASE_MATEMATIKAK_URL }
+    cancelPendingWork()
+    awaitingFreshFinish = false
+
+    if (!networkSyncMonitor.checkCurrentConnectivity()) {
+      markOffline()
+      return
+    }
+
+    _uiState.update {
+      it.copy(
+        isOnline = true,
+        isForceRefreshing = false,
+        isLoading = true,
+        isWakingServer = false,
+        hasLoadError = false,
+        errorDescription = null,
+        loadProgress = 10,
+        syncVisualState = SyncVisualState.SYNCING,
+      )
+    }
+
+    dispatchWebAction(type = WebActionType.LOAD_NORMAL, url = cleanUrl)
+    scheduleWakingServerHint()
+  }
+
+  /**
    * Guarantees content freshness:
    * 1. Immediately instructs WebView to clear HTTP cache, clear ServiceWorker CacheStorage,
    *    and reload using LOAD_NO_CACHE + no-cache headers (no blocking wait before loadUrl).
@@ -139,22 +183,10 @@ class MatematikakViewModel(application: Application) : AndroidViewModel(applicat
    */
   fun forceRefresh(targetUrl: String = _uiState.value.currentUrl) {
     val cleanUrl = targetUrl.ifBlank { SyncPreferencesRepository.BASE_MATEMATIKAK_URL }
-    refreshJob?.cancel()
-    wakeTimerJob?.cancel()
+    cancelPendingWork()
 
     if (!networkSyncMonitor.checkCurrentConnectivity()) {
-      awaitingFreshFinish = false
-      _uiState.update {
-        it.copy(
-          isOnline = false,
-          isForceRefreshing = false,
-          isLoading = false,
-          isWakingServer = false,
-          hasLoadError = true,
-          errorDescription = "Sin conexión a internet",
-          syncVisualState = SyncVisualState.OFFLINE,
-        )
-      }
+      markOffline()
       return
     }
 
@@ -175,20 +207,7 @@ class MatematikakViewModel(application: Application) : AndroidViewModel(applicat
     // Dispatch WebView load IMMEDIATELY so WebView starts rendering without blocking
     dispatchWebAction(type = WebActionType.FORCE_REFRESH, url = cleanUrl)
 
-    wakeTimerJob =
-      viewModelScope.launch {
-        delay(2500L)
-        _uiState.update { state ->
-          if (state.isLoading || state.isForceRefreshing) {
-            state.copy(
-              isWakingServer = true,
-              syncVisualState = SyncVisualState.WAKING_SERVER,
-            )
-          } else {
-            state
-          }
-        }
-      }
+    scheduleWakingServerHint()
 
     refreshJob =
       viewModelScope.launch {
@@ -202,21 +221,7 @@ class MatematikakViewModel(application: Application) : AndroidViewModel(applicat
             }
           }
 
-          ServerProbeResult.Offline -> {
-            wakeTimerJob?.cancel()
-            awaitingFreshFinish = false
-            _uiState.update {
-              it.copy(
-                isOnline = false,
-                isForceRefreshing = false,
-                isLoading = false,
-                isWakingServer = false,
-                hasLoadError = true,
-                errorDescription = "Sin conexión a internet",
-                syncVisualState = SyncVisualState.OFFLINE,
-              )
-            }
-          }
+          ServerProbeResult.Offline -> markOffline()
 
           is ServerProbeResult.Unreachable -> {
             // Keep WebView's own load result authoritative unless WebView also failed
@@ -230,6 +235,52 @@ class MatematikakViewModel(application: Application) : AndroidViewModel(applicat
           }
         }
       }
+  }
+
+  private fun cancelPendingWork() {
+    refreshJob?.cancel()
+    refreshJob = null
+    wakeTimerJob?.cancel()
+    wakeTimerJob = null
+  }
+
+  /**
+   * Render free instances can take a while to cold start. If the page has not finished after a
+   * short grace period, surface a "waking server" hint instead of an empty screen.
+   */
+  private fun scheduleWakingServerHint() {
+    wakeTimerJob =
+      viewModelScope.launch {
+        delay(WAKING_SERVER_HINT_DELAY_MILLIS)
+        _uiState.update { state ->
+          if (state.isLoading || state.isForceRefreshing) {
+            state.copy(
+              isWakingServer = true,
+              syncVisualState = SyncVisualState.WAKING_SERVER,
+            )
+          } else {
+            state
+          }
+        }
+      }
+  }
+
+  private fun markOffline() {
+    awaitingFreshFinish = false
+    wakeTimerJob?.cancel()
+    wakeTimerJob = null
+    _uiState.update {
+      it.copy(
+        isOnline = false,
+        isForceRefreshing = false,
+        isLoading = false,
+        isWakingServer = false,
+        hasLoadError = true,
+        // The offline fallback screen already explains the situation; no extra detail needed.
+        errorDescription = null,
+        syncVisualState = SyncVisualState.OFFLINE,
+      )
+    }
   }
 
   fun navigateHome() {
@@ -298,6 +349,10 @@ class MatematikakViewModel(application: Application) : AndroidViewModel(applicat
     val now = System.currentTimeMillis()
     val wasForced = awaitingFreshFinish
     awaitingFreshFinish = false
+    // WebView reports onPageFinished even for error pages, so never record a broken load as a
+    // successful, fresh sync.
+    val loadFailed = _uiState.value.hasLoadError
+    val stampNow = !loadFailed && (wasForced || _uiState.value.lastSyncedMillis == 0L)
 
     _uiState.update { state ->
       state.copy(
@@ -310,16 +365,18 @@ class MatematikakViewModel(application: Application) : AndroidViewModel(applicat
         loadProgress = 100,
         canGoBack = canGoBack,
         canGoForward = canGoForward,
-        lastSyncedMillis = if (wasForced || state.lastSyncedMillis == 0L) now else state.lastSyncedMillis,
+        lastSyncedMillis = if (stampNow) now else state.lastSyncedMillis,
         syncVisualState =
-          if (!state.isOnline) SyncVisualState.OFFLINE
-          else if (state.hasLoadError) SyncVisualState.ERROR
-          else SyncVisualState.SYNCED,
-        syncCount = if (wasForced) state.syncCount + 1 else state.syncCount,
+          when {
+            !state.isOnline -> SyncVisualState.OFFLINE
+            loadFailed -> SyncVisualState.ERROR
+            else -> SyncVisualState.SYNCED
+          },
+        syncCount = if (wasForced && !loadFailed) state.syncCount + 1 else state.syncCount,
       )
     }
 
-    if (wasForced) {
+    if (wasForced && !loadFailed) {
       viewModelScope.launch { preferencesRepository.recordSyncTimestamp(now, resolvedUrl) }
     }
   }
@@ -348,5 +405,10 @@ class MatematikakViewModel(application: Application) : AndroidViewModel(applicat
   override fun onCleared() {
     networkSyncMonitor.unregister()
     super.onCleared()
+  }
+
+  companion object {
+    /** Grace period before telling the user that a cold Render instance is starting up. */
+    private const val WAKING_SERVER_HINT_DELAY_MILLIS = 2500L
   }
 }

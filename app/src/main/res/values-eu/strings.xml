@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Matematikak</string>
+    <string name="action_refresh">Eguneratu</string>
+    <string name="action_home">Hasiera</string>
+    <string name="action_back">Atzera</string>
+    <string name="action_forward">Aurrera</string>
+    <string name="action_sync_info">Egoera</string>
+    <string name="action_open_browser">Ireki nabigatzailean</string>
+    <string name="action_share">Partekatu</string>
+    <string name="action_retry">Saiatu berriro</string>
+    <string name="status_synced">Eguneratuta %1$s</string>
+    <string name="status_never_synced">Sinkronizatu gabe</string>
+    <string name="status_syncing">Zerbitzaritik eguneratzen…</string>
+    <string name="status_waking_server">Render-eko zerbitzaria esnatzen…</string>
+    <string name="status_offline">Ez dago internet konexiorik</string>
+    <string name="loading_title">Matematikak kargatzen…</string>
+    <string name="loading_subtitle">Azken bertsioa zuzenean zerbitzaritik lortzen.</string>
+    <string name="loading_waking_subtitle">Render-eko zerbitzaria abiarazten ari da. Segundo batzuk behar izan ditzake…</string>
+    <string name="error_offline_title">Ez dago internet konexiorik</string>
+    <string name="error_offline_body">Egiaztatu Wi-Fi edo datu mugikorrak, eta sakatu Eguneratu azken edukiak kargatzeko.</string>
+    <string name="error_server_title">Ezin izan da orria kargatu</string>
+    <string name="error_server_body">Zerbitzaria abiarazten ari da edo aldi batez lanpetuta egon daiteke. Sakatu Eguneratu karga garbia derrigortzeko.</string>
+    <string name="sync_sheet_title">Eguneratzearen bermea</string>
+    <string name="sync_sheet_subtitle">Eguneratu sakatze bakoitzean tokiko cachea saihesten da, eta azken bertsioa zuzenean zerbitzaritik eskatzen da.</string>
+    <string name="sync_auto_refresh_title">Eguneratu aplikazioa irekitzean</string>
+    <string name="sync_auto_refresh_desc">Cache gabe berriz kargatzera behartzen du Matematikak abiarazten duzun bakoitzean.</string>
+    <string name="sync_clear_cache_button">Garbitu cachea eta kargatu berriro orain</string>
+    <string name="sync_share_button">Partekatu esteka</string>
+    <string name="share_chooser_title">Partekatu Matematikak</string>
+    <string name="sync_last_check_label">Azken zuzeneko egiaztapena</string>
+    <string name="sync_server_status_label">Zerbitzariaren erantzuna</string>
+    <string name="sync_server_status_http">HTTP %1$d · Cache gabe</string>
+    <string name="sync_server_status_connected">Konektatuta</string>
+    <string name="sync_refresh_count_label">Cache gabelo berriz kargak</string>
+    <string name="sync_current_url_label">Helbide aktiboa</string>
+    <string name="sync_illustration_desc">Sinkronizazio matematikoaren ilustrazioa</string>
+    <string name="close_sheet">Itxi</string>
+</resources>

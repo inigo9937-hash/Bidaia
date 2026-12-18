@@ -2,9 +2,11 @@ package com.example.ui.components
 
 import android.annotation.SuppressLint
 import android.content.ActivityNotFoundException
+import android.content.Context
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
+import android.os.Message
 import android.view.ViewGroup
 import android.webkit.CookieManager
 import android.webkit.WebChromeClient
@@ -33,6 +35,24 @@ private val NO_CACHE_HEADERS =
     "Pragma" to "no-cache",
     "Expires" to "0",
   )
+
+/** Only http(s) URLs belong to the in-app web view; everything else goes to the system. */
+private fun isInternalScheme(uri: Uri): Boolean =
+  when (uri.scheme?.lowercase()) {
+    "http",
+    "https" -> true
+    else -> false
+  }
+
+private fun openExternally(context: Context, uri: Uri) {
+  try {
+    context.startActivity(Intent(Intent.ACTION_VIEW, uri))
+  } catch (_: ActivityNotFoundException) {
+    // No installed app can handle this scheme
+  } catch (_: SecurityException) {
+    // Some OEM builds throw when the intent has no matching activity
+  }
+}
 
 @SuppressLint("SetJavaScriptEnabled")
 @Composable
@@ -84,10 +104,12 @@ fun MatematikakWebView(
           displayZoomControls = false
           setSupportZoom(true)
           javaScriptCanOpenWindowsAutomatically = true
-          allowContentAccess = true
-          allowFileAccess = true
+          // The site is a remote web app: it must never be able to read local files or content
+          // providers through file:// URLs.
+          allowContentAccess = false
+          allowFileAccess = false
           mediaPlaybackRequiresUserGesture = false
-          setSupportMultipleWindows(false)
+          setSupportMultipleWindows(true)
           mixedContentMode = WebSettings.MIXED_CONTENT_COMPATIBILITY_MODE
           cacheMode = WebSettings.LOAD_DEFAULT
           // Ensure modern web apps don't get degraded behavior from the "; wv" token
@@ -101,18 +123,49 @@ fun MatematikakWebView(
         }
 
         setDownloadListener { downloadUrl, _, _, _, _ ->
-          try {
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(downloadUrl))
-            context.startActivity(intent)
-          } catch (_: ActivityNotFoundException) {
-            // No external browser/downloader installed
-          }
+          openExternally(context, Uri.parse(downloadUrl))
         }
 
         webChromeClient =
           object : WebChromeClient() {
             override fun onProgressChanged(view: WebView?, newProgress: Int) {
               currentOnProgressChanged(newProgress)
+            }
+
+            /**
+             * `target="_blank"` links and `window.open()` are dropped by default because the app
+             * only hosts a single WebView. Route them back into the main WebView instead so links
+             * inside the site keep working (and keep the app's back stack intact).
+             */
+            override fun onCreateWindow(
+              view: WebView?,
+              isDialog: Boolean,
+              isUserGesture: Boolean,
+              resultMsg: Message?,
+            ): Boolean {
+              val parent = view ?: return false
+              val message = resultMsg ?: return false
+              val transport = message.obj as? WebView.WebViewTransport ?: return false
+
+              val popup = WebView(parent.context)
+              popup.webViewClient =
+                object : WebViewClient() {
+                  override fun shouldOverrideUrlLoading(
+                    popupView: WebView?,
+                    request: WebResourceRequest?,
+                  ): Boolean {
+                    val uri = request?.url
+                    if (uri != null) {
+                      if (isInternalScheme(uri)) parent.loadUrl(uri.toString())
+                      else openExternally(parent.context, uri)
+                    }
+                    popupView?.destroy()
+                    return true
+                  }
+                }
+              transport.webView = popup
+              message.sendToTarget()
+              return true
             }
           }
 
@@ -123,16 +176,10 @@ fun MatematikakWebView(
               request: WebResourceRequest?,
             ): Boolean {
               val uri = request?.url ?: return false
-              val scheme = uri.scheme?.lowercase() ?: return false
-              if (scheme != "http" && scheme != "https") {
-                try {
-                  context.startActivity(Intent(Intent.ACTION_VIEW, uri))
-                } catch (_: ActivityNotFoundException) {
-                  // Ignore unsupported external schemes
-                }
-                return true
-              }
-              return false
+              if (isInternalScheme(uri)) return false
+
+              openExternally(context, uri)
+              return true
             }
 
             override fun onPageStarted(view: WebView?, url: String?, favicon: Bitmap?) {
