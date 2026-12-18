@@ -57,6 +57,13 @@ pantalla de respaldo con reintento cuando no hay internet.
 - Esquemas no HTTP(S) (`tel:`, `mailto:`, `intent:`, …) se delegan al sistema.
 - Inyección de depuración activada solo en builds `debug` (`chrome://inspect`).
 
+### Idiomas (español · euskera · inglés)
+
+- Español en `res/values` (idioma por defecto y respaldo), euskera en `res/values-eu` e inglés en
+  `res/values-en`. La app sigue el idioma del sistema automáticamente.
+- `res/xml/locales_config.xml` declarado en el manifiesto, así que en Android 13+ aparece en
+  **Ajustes › Aplicaciones › Matematikak › Idioma** (selector de idioma por app).
+
 ### Diseño adaptable (Material Design 3)
 
 - Modo claro y oscuro con tipografía personalizada (*Plus Jakarta Sans* y *JetBrains Mono*)
@@ -83,6 +90,12 @@ app/src/main/java/com/example/
     │   ├── MatematikakWebView.kt           # WebView configurado + control de caché
     │   └── SyncStatusSheet.kt              # Hoja de diagnóstico y ajustes
     └── theme/                              # Color.kt · Theme.kt · Type.kt
+
+app/src/main/res/
+├── values/strings.xml                      # Español (por defecto y respaldo)
+├── values-eu/strings.xml                   # Euskera
+├── values-en/strings.xml                   # Inglés
+└── xml/locales_config.xml                  # Idiomas ofrecidos al selector del sistema
 ```
 
 Flujo de una actualización:
@@ -111,6 +124,7 @@ onPageFinished → ViewModel registra timestamp/HTTP y fija estado SYNCED
 | Build | Gradle 9.3.1 · AGP 9.1.1 (Kotlin integrado) |
 | Librerías | OkHttp, DataStore Preferences, Coroutines, Lifecycle Compose |
 | Tests | JUnit4, Robolectric, Compose UI Test, Espresso |
+| Idiomas | Español (por defecto), euskera, inglés |
 | URL base | `https://matematikak.onrender.com/` |
 
 Permisos declarados (`AndroidManifest.xml`): `INTERNET` y `ACCESS_NETWORK_STATE`.
@@ -157,7 +171,6 @@ los informes como artefactos.
 ## Hoja de ruta
 
 - Tests de instrumentación para el flujo de refresco (hoy solo smoke test).
-- Traducción al euskera/inglés (`values-eu`, `values-en`).
 - Sustituir las dos fuentes de la URL base (constante Kotlin + recurso) por una única
   fuente de configuración (protegida hoy por `BaseUrlContractTest`).
 - Soporte opcional de descargas dentro de la app y selector de ficheros.

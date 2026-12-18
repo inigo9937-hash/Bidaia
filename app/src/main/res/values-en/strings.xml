@@ -1,0 +1,39 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Matematikak</string>
+    <string name="action_refresh">Refresh</string>
+    <string name="action_home">Home</string>
+    <string name="action_back">Back</string>
+    <string name="action_forward">Forward</string>
+    <string name="action_sync_info">Status</string>
+    <string name="action_open_browser">Open in browser</string>
+    <string name="action_share">Share</string>
+    <string name="action_retry">Retry</string>
+    <string name="status_synced">Updated %1$s</string>
+    <string name="status_never_synced">Not synced yet</string>
+    <string name="status_syncing">Updating from the server…</string>
+    <string name="status_waking_server">Waking up the server on Render…</string>
+    <string name="status_offline">No internet connection</string>
+    <string name="loading_title">Loading Matematikak…</string>
+    <string name="loading_subtitle">Fetching the latest version straight from the server.</string>
+    <string name="loading_waking_subtitle">The server on Render is starting up. This may take a few seconds…</string>
+    <string name="error_offline_title">No internet connection</string>
+    <string name="error_offline_body">Check your Wi-Fi or mobile data and tap Refresh to load the latest Matematikak content.</string>
+    <string name="error_server_title">The page could not be loaded</string>
+    <string name="error_server_body">The server may be starting up or temporarily busy. Tap Refresh to force a clean reload.</string>
+    <string name="sync_sheet_title">Refresh guarantee</string>
+    <string name="sync_sheet_subtitle">Every tap on Refresh skips the local cache and requests the latest version straight from the server.</string>
+    <string name="sync_auto_refresh_title">Refresh when the app opens</string>
+    <string name="sync_auto_refresh_desc">Forces a cache-free reload every time you start Matematikak.</string>
+    <string name="sync_clear_cache_button">Clear cache and reload now</string>
+    <string name="sync_share_button">Share link</string>
+    <string name="share_chooser_title">Share Matematikak</string>
+    <string name="sync_last_check_label">Last live check</string>
+    <string name="sync_server_status_label">Server response</string>
+    <string name="sync_server_status_http">HTTP %1$d · No cache</string>
+    <string name="sync_server_status_connected">Connected</string>
+    <string name="sync_refresh_count_label">Cache-free reloads</string>
+    <string name="sync_current_url_label">Active address</string>
+    <string name="sync_illustration_desc">Math sync illustration</string>
+    <string name="close_sheet">Close</string>
+</resources>
