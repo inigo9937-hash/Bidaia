@@ -48,9 +48,20 @@ jobs:
           echo "Build tools: $(ls "$SDK_ROOT/build-tools" 2>/dev/null | tr '\n' ' ')"
 
       # The debug build type signs with a project-local keystore that is intentionally
-      # gitignored, so CI generates a throwaway one.
-      - name: Generate debug keystore
+      # gitignored. It is cached so every run ships the same signature and an updated APK
+      # can be installed over the previous one.
+      - name: Restore debug keystore
+        uses: actions/cache@v6
+        with:
+          path: debug.keystore
+          key: debug-keystore-v1
+
+      - name: Generate debug keystore if missing
         run: |
+          if [ -f debug.keystore ]; then
+            echo "Reusing the cached debug keystore"
+            exit 0
+          fi
           keytool -genkeypair -v \
             -keystore debug.keystore \
             -storepass android -keypass android \
